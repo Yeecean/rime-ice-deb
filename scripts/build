@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 022
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+UPSTREAM_DIR="$ROOT/upstream/rime-ice"
+SRC="$ROOT/build/src"
+UPSTREAM_URL="${RIME_ICE_UPSTREAM_URL:-https://github.com/iDvel/rime-ice.git}"
+PKGROOT="$ROOT/build/pkgroot"
+DIST="$ROOT/dist"
+PACKAGING="$ROOT/packaging"
+
+fail() {
+    printf '构建失败：%s\n' "$*" >&2
+    exit 1
+}
+
+require_command() {
+    command -v "$1" >/dev/null 2>&1 || fail "缺少命令 $1"
+}
+
+for required_command in git tar rsync python3 gzip dpkg-deb dpkg-query; do
+    require_command "$required_command"
+done
+
+[ -f "$PACKAGING/control" ] || fail "缺少 packaging/control"
+[ -f "$PACKAGING/UPSTREAM_COMMIT" ] || fail "缺少 packaging/UPSTREAM_COMMIT"
+[ -f "$PACKAGING/default.custom.yaml" ] || fail "缺少 packaging/default.custom.yaml"
+[ -f "$PACKAGING/rime-ice-setup" ] || fail "缺少 packaging/rime-ice-setup"
+[ -f "$PACKAGING/copyright" ] || fail "缺少 packaging/copyright"
+[ -f "$PACKAGING/changelog.Debian" ] || fail "缺少 packaging/changelog.Debian"
+[ -f "$PACKAGING/rime-ice-setup.1" ] || fail "缺少 packaging/rime-ice-setup.1"
+
+recorded_commit="$(tr -d '[:space:]' < "$PACKAGING/UPSTREAM_COMMIT")"
+[ -n "$recorded_commit" ] || fail "UPSTREAM_COMMIT 为空"
+case "$recorded_commit" in
+    *[!0-9a-f]*) fail "UPSTREAM_COMMIT 不是小写十六进制提交 SHA" ;;
+esac
+[ "${#recorded_commit}" -eq 40 ] || fail "UPSTREAM_COMMIT 必须是 40 位完整提交 SHA"
+
+if ! git -C "$UPSTREAM_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    if [ -d "$UPSTREAM_DIR" ] && [ -n "$(find "$UPSTREAM_DIR" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+        fail "upstream/rime-ice 存在内容但不是 Git 仓库；请清理该缓存后重试"
+    fi
+    mkdir -p "$(dirname -- "$UPSTREAM_DIR")"
+    git clone --filter=blob:none --no-checkout "$UPSTREAM_URL" "$UPSTREAM_DIR"
+fi
+
+if ! git -C "$UPSTREAM_DIR" cat-file -e "$recorded_commit^{commit}" 2>/dev/null; then
+    git -C "$UPSTREAM_DIR" fetch origin "$recorded_commit"
+fi
+
+git -C "$UPSTREAM_DIR" cat-file -e "$recorded_commit^{commit}" 2>/dev/null ||
+    fail "无法获取上游 commit：$recorded_commit"
+
+SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$UPSTREAM_DIR" show -s --format=%ct "$recorded_commit")}"
+export SOURCE_DATE_EPOCH
+
+rm -rf "$SRC"
+mkdir -p "$SRC"
+git -C "$UPSTREAM_DIR" archive --format=tar "$recorded_commit" | tar -x -C "$SRC"
+for name in rime_ice.schema.yaml rime_ice.dict.yaml default.yaml LICENSE; do
+    [ -f "$SRC/$name" ] || fail "git archive 导出缺少：$name"
+done
+
+package_name="$(sed -n 's/^Package:[[:space:]]*//p' "$PACKAGING/control")"
+package_version="$(sed -n 's/^Version:[[:space:]]*//p' "$PACKAGING/control")"
+package_arch="$(sed -n 's/^Architecture:[[:space:]]*//p' "$PACKAGING/control")"
+[ -n "$package_name" ] || fail "control 缺少 Package"
+[ -n "$package_version" ] || fail "control 缺少 Version"
+[ "$package_arch" = "all" ] || fail "control 的 Architecture 必须为 all"
+
+rm -rf -- "$PKGROOT"
+mkdir -p \
+    "$PKGROOT/DEBIAN" \
+    "$PKGROOT/usr/share/rime-data" \
+    "$PKGROOT/usr/share/my-ibus-rime-ice" \
+    "$PKGROOT/usr/bin" \
+    "$PKGROOT/usr/share/man/man1" \
+    "$PKGROOT/usr/share/doc/$package_name" \
+    "$DIST"
+
+DATA_DIR="$PKGROOT/usr/share/rime-data"
+
+for dir_name in cn_dicts en_dicts opencc lua; do
+    [ -d "$SRC/$dir_name" ] || fail "上游目录缺失：$dir_name"
+    mkdir -p "$DATA_DIR/$dir_name"
+    rsync -a --delete --exclude='.git/' \
+        "$SRC/$dir_name/" "$DATA_DIR/$dir_name/"
+done
+find "$DATA_DIR" -type d -exec chmod 0755 {} +
+find "$DATA_DIR" -type f -exec chmod 0644 {} +
+
+for source_file in "$SRC"/*.schema.yaml "$SRC"/*.dict.yaml; do
+    [ -f "$source_file" ] || continue
+    install -m 0644 "$source_file" "$DATA_DIR/$(basename -- "$source_file")"
+done
+
+for name in symbols_v.yaml symbols_caps_v.yaml custom_phrase.txt; do
+    if [ -f "$SRC/$name" ]; then
+        install -m 0644 "$SRC/$name" "$DATA_DIR/$name"
+    fi
+done
+
+if [ -f "$SRC/build/.gitkeep" ]; then
+    mkdir -p "$DATA_DIR/build"
+    install -m 0644 "$SRC/build/.gitkeep" "$DATA_DIR/build/.gitkeep"
+fi
+
+[ -f "$SRC/default.yaml" ] || fail "上游缺少 default.yaml"
+install -m 0644 "$SRC/default.yaml" \
+    "$PKGROOT/usr/share/my-ibus-rime-ice/default.yaml"
+install -m 0644 "$PACKAGING/default.custom.yaml" \
+    "$PKGROOT/usr/share/my-ibus-rime-ice/default.custom.yaml"
+
+for name in \
+    rime_ice.schema.yaml \
+    rime_ice.dict.yaml \
+    melt_eng.schema.yaml \
+    melt_eng.dict.yaml \
+    radical_pinyin.schema.yaml \
+    radical_pinyin.dict.yaml
+do
+    [ -f "$DATA_DIR/$name" ] || fail "缺少雾凇拼音运行时文件：$name"
+done
+
+python3 - "$DATA_DIR/rime_ice.dict.yaml" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+anchor = "  - cn_dicts/others   # 一些杂项"
+addition = "  - my_words           # 用户个人词典"
+
+if text.count(anchor) != 1:
+    raise SystemExit(
+        "无法唯一定位 rime_ice.dict.yaml 的 import_tables 锚点；"
+        "请检查新的上游版本后更新本地补丁，不要盲目替换。"
+    )
+
+if not any(line.lstrip().startswith("- my_words") for line in text.splitlines()):
+    text = text.replace(anchor, anchor + "\n" + addition, 1)
+
+path.write_text(text, encoding="utf-8")
+PY
+
+install -m 0644 "$PACKAGING/copyright" \
+    "$PKGROOT/usr/share/doc/$package_name/copyright"
+gzip -n9c "$PACKAGING/changelog.Debian" \
+    > "$PKGROOT/usr/share/doc/$package_name/changelog.Debian.gz"
+chmod 0644 "$PKGROOT/usr/share/doc/$package_name/changelog.Debian.gz"
+install -m 0644 "$PACKAGING/UPSTREAM_COMMIT" \
+    "$PKGROOT/usr/share/doc/$package_name/UPSTREAM_COMMIT"
+gzip -n9c "$PACKAGING/rime-ice-setup.1" \
+    > "$PKGROOT/usr/share/man/man1/rime-ice-setup.1.gz"
+chmod 0644 "$PKGROOT/usr/share/man/man1/rime-ice-setup.1.gz"
+install -m 0644 "$PACKAGING/control" "$PKGROOT/DEBIAN/control"
+install -m 0755 "$PACKAGING/rime-ice-setup" "$PKGROOT/usr/bin/rime-ice-setup"
+
+conflicts=0
+while IFS= read -r staged_file; do
+    relative_path="${staged_file#"$PKGROOT"}"
+    owner_line="$(dpkg-query -S "$relative_path" 2>/dev/null || true)"
+    [ -n "$owner_line" ] || continue
+    owners="${owner_line%%: *}"
+    allowed=1
+    IFS=',' read -r -a owner_array <<< "$owners"
+    for owner in "${owner_array[@]}"; do
+        owner="${owner#"${owner%%[![:space:]]*}"}"
+        owner="${owner%"${owner##*[![:space:]]}"}"
+        owner="${owner%%:*}"
+        if [ "$owner" != "$package_name" ]; then
+            allowed=0
+        fi
+    done
+    if [ "$allowed" -eq 0 ]; then
+        printf '已有软件包拥有：%s -> %s\n' "$relative_path" "$owner_line" >&2
+        conflicts=1
+    fi
+done < <(find "$DATA_DIR" -type f -print)
+
+[ "$conflicts" -eq 0 ] || fail "暂存的雾凇拼音文件与已安装软件包冲突"
+
+find "$PKGROOT" -exec touch -d "@$SOURCE_DATE_EPOCH" {} +
+
+deb_path="$DIST/${package_name}_${package_version}_${package_arch}.deb"
+dpkg-deb --build --root-owner-group "$PKGROOT" "$deb_path"
+printf '构建完成：%s\n' "$deb_path"

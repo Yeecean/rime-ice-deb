@@ -1,0 +1,32 @@
+.TH RIME-ICE-SETUP 1 "2026-12-18" "rime-ice-deb" "User Commands"
+.SH NAME
+rime-ice-setup \- deploy Rime Ice for the current IBus Rime user
+.SH SYNOPSIS
+.B rime-ice-setup
+.SH DESCRIPTION
+.B rime-ice-setup
+initializes the current user's
+.I ~/.config/ibus/rime
+directory from the system-wide Rime Ice templates and runtime data.
+It preserves existing personal configuration and the personal dictionary,
+then runs
+.B rime_deployer --build
+for the current user.
+.SH FILES
+.TP
+.I ~/.config/ibus/rime/default.yaml
+Managed upstream default configuration.
+.TP
+.I ~/.config/ibus/rime/default.custom.yaml
+User patch file, initialized once and never overwritten.
+.TP
+.I ~/.config/ibus/rime/my_words.dict.yaml
+Personal dictionary, initialized once and never overwritten.
+.SH NOTES
+Run this command as the desktop user, without
+.BR sudo .
+Restart the user's IBus session if the input method does not refresh after
+deployment.
+.SH SEE ALSO
+.BR ibus (1),
+.BR rime_deployer (1)

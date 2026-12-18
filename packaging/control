@@ -1,0 +1,11 @@
+Package: my-ibus-rime-ice
+Version: 1.0.0+20261214-1
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: Yeecean <226981821+Yeecean@users.noreply.github.com>
+Depends: ibus-rime, librime-bin, librime-plugin-lua
+Description: Rime Ice schema and dictionaries for Ubuntu IBus-Rime
+ Preconfigured Rime Ice schema and dictionary data for Ubuntu IBus-Rime.
+ System-wide data is managed by dpkg; user configuration remains in the
+ user's IBus Rime directory.

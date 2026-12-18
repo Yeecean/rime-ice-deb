@@ -1,0 +1,7 @@
+my-ibus-rime-ice (1.0.0+20261214-1) unstable; urgency=medium
+
+  * Package Rime Ice runtime data from upstream commit
+    a324536f15d62f0f46315c4ee93f58d01d294342.
+  * Add user-level configuration templates and deployment helper.
+
+ -- Yeecean <226981821+Yeecean@users.noreply.github.com>  Fri, 18 Dec 2026 17:12:00 +0000

@@ -1,0 +1,144 @@
+#!/bin/sh
+# rime-ice-setup：以当前桌面用户初始化 IBus Rime 用户配置并部署雾凇拼音。
+#
+# 系统级资源由 my-ibus-rime-ice 包管理（/usr/share/rime-data 与模板目录），
+# 本脚本只处理用户目录 ~/.config/ibus/rime：
+#   - default.yaml：首次复制；由本脚本管理且未被修改时随包升级；否则保留并另存 .new
+#   - default.custom.yaml、my_words.dict.yaml：仅在不存在时创建，绝不覆盖
+#   - 最后调用 rime_deployer --build 重新部署
+#
+# 环境变量（主要供隔离测试使用，一般无需设置）：
+#   RIME_ICE_USER_DIR、RIME_ICE_SHARED_DIR、RIME_ICE_TEMPLATE_DIR
+set -eu
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "请以当前桌面用户运行，不要使用 sudo。" >&2
+    exit 1
+fi
+
+fail() {
+    echo "rime-ice-setup: $*" >&2
+    exit 1
+}
+
+# 拒绝把文件写到符号链接上，避免借本脚本修改链接指向的其他位置。
+refuse_symlink() {
+    if [ -L "$1" ]; then
+        fail "拒绝通过符号链接写入：$1。请先自行确认该链接的用途，处理后再运行。"
+    fi
+}
+
+[ -n "${HOME:-}" ] || fail "HOME 未设置，无法确定用户目录。"
+
+USER_DIR="${RIME_ICE_USER_DIR:-$HOME/.config/ibus/rime}"
+SHARED_DIR="${RIME_ICE_SHARED_DIR:-/usr/share/rime-data}"
+TEMPLATE_DIR="${RIME_ICE_TEMPLATE_DIR:-/usr/share/my-ibus-rime-ice}"
+
+DEFAULT_TEMPLATE="$TEMPLATE_DIR/default.yaml"
+CUSTOM_TEMPLATE="$TEMPLATE_DIR/default.custom.yaml"
+DEFAULT_FILE="$USER_DIR/default.yaml"
+HASH_FILE="$USER_DIR/.my-ibus-rime-ice-default.sha256"
+NEW_FILE="$USER_DIR/default.ice-upstream.yaml.new"
+CUSTOM_FILE="$USER_DIR/default.custom.yaml"
+WORDS_FILE="$USER_DIR/my_words.dict.yaml"
+BUILD_DIR="$USER_DIR/build"
+
+if ! command -v rime_deployer >/dev/null 2>&1; then
+    fail "找不到 rime_deployer，请确认 librime-bin 已安装。"
+fi
+
+if ! command -v sha256sum >/dev/null 2>&1; then
+    fail "找不到 sha256sum，请确认 coreutils 已安装。"
+fi
+
+if [ ! -f "$SHARED_DIR/rime_ice.schema.yaml" ] ||
+    [ ! -f "$SHARED_DIR/rime_ice.dict.yaml" ]; then
+    fail "没有找到雾凇拼音方案或主词典文件（$SHARED_DIR）。请确认 my-ibus-rime-ice 已安装。"
+fi
+
+if [ ! -f "$DEFAULT_TEMPLATE" ] || [ ! -f "$CUSTOM_TEMPLATE" ]; then
+    fail "找不到配置模板（$TEMPLATE_DIR）。请确认 my-ibus-rime-ice 已完整安装。"
+fi
+
+# 用户目录本身不能是符号链接。
+refuse_symlink "$USER_DIR"
+mkdir -p "$USER_DIR"
+
+# 已存在的受管文件都不能是符号链接。
+for path in "$DEFAULT_FILE" "$HASH_FILE" "$NEW_FILE" "$CUSTOM_FILE" "$WORDS_FILE" "$BUILD_DIR"; do
+    refuse_symlink "$path"
+done
+
+file_hash() {
+    sha256sum "$1" | awk '{print $1}'
+}
+
+write_hash() {
+    hash_tmp="$(mktemp "$USER_DIR/.my-ibus-rime-ice-default.sha256.XXXXXX")"
+    printf '%s\n' "$1" > "$hash_tmp"
+    mv -f "$hash_tmp" "$HASH_FILE"
+}
+
+# 以临时文件加 mv 的方式替换，避免留下写了一半的配置。
+replace_file() {
+    replace_tmp="$(mktemp "$2.XXXXXX")"
+    chmod 0644 "$replace_tmp"
+    cat "$1" > "$replace_tmp"
+    mv -f "$replace_tmp" "$2"
+}
+
+# ---- default.yaml：区分“本脚本管理且未修改”与“用户自有/已修改” ----
+new_hash="$(file_hash "$DEFAULT_TEMPLATE")"
+
+if [ ! -e "$DEFAULT_FILE" ]; then
+    # 首次安装（或用户删除了旧文件）：直接安装模板并记录哈希。
+    replace_file "$DEFAULT_TEMPLATE" "$DEFAULT_FILE"
+    write_hash "$new_hash"
+elif [ -f "$HASH_FILE" ] &&
+    [ "$(file_hash "$DEFAULT_FILE")" = "$(cat "$HASH_FILE")" ]; then
+    # 上次由本脚本安装且用户没有修改：更新为新模板。
+    replace_file "$DEFAULT_TEMPLATE" "$DEFAULT_FILE"
+    write_hash "$new_hash"
+else
+    # 用户修改过，或是不归本工具管理的原有配置：保留，并另存新模板供比较。
+    if [ -f "$HASH_FILE" ]; then
+        reason="检测到你修改过 default.yaml，已保留原文件。"
+    else
+        reason="检测到已有非本工具管理的 default.yaml，已保留原文件。"
+    fi
+    echo "$reason" >&2
+    replace_file "$DEFAULT_TEMPLATE" "$NEW_FILE"
+    echo "新版上游配置另存为 $(basename "$NEW_FILE")，请自行比较合并。" >&2
+fi
+
+# ---- 用户自己的补丁和个人词典：只在不存在时初始化 ----
+if [ ! -e "$CUSTOM_FILE" ]; then
+    install -m 0644 "$CUSTOM_TEMPLATE" "$CUSTOM_FILE"
+fi
+
+if [ ! -e "$WORDS_FILE" ]; then
+    words_tmp="$(mktemp "$WORDS_FILE.XXXXXX")"
+    chmod 0644 "$words_tmp"
+    cat > "$words_tmp" <<'EOF'
+---
+name: my_words
+version: "1.0"
+sort: by_weight
+use_preset_vocabulary: false
+...
+
+# 词汇<Tab>拼音<Tab>权重
+EOF
+    mv -f "$words_tmp" "$WORDS_FILE"
+fi
+
+mkdir -p "$BUILD_DIR"
+
+# 参数顺序：用户目录、共享目录、暂存目录。
+if ! rime_deployer --build "$USER_DIR" "$SHARED_DIR" "$BUILD_DIR"; then
+    fail "rime_deployer 部署失败，请检查上方输出。"
+fi
+
+echo "Rime 雾凇拼音部署完成。"
+echo "个人词典：$WORDS_FILE"
+echo "如果输入法仍显示旧候选，请重新部署或重启当前用户的 IBus 会话。"

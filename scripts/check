@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+export DEBIAN_FRONTEND=noninteractive
+export LC_ALL=C.UTF-8
+
+log() {
+  printf '\n==> %s\n' "$*"
+}
+
+fail() {
+  printf 'check: %s\n' "$*" >&2
+  exit 1
+}
+
+[[ "$(id -u)" -eq 0 ]] ||
+  fail "run as root in an isolated Ubuntu 26.04 environment (for example, Docker)"
+
+[[ -f /.dockerenv || -f /run/.containerenv ]] ||
+  fail "refusing to install or remove packages outside a container"
+
+[[ -r /etc/os-release ]] || fail "cannot identify the container operating system"
+# shellcheck disable=SC1091
+. /etc/os-release
+[[ "${ID:-}" == "ubuntu" && "${VERSION_ID:-}" == "26.04" ]] ||
+  fail "expected an Ubuntu 26.04 container, found ${PRETTY_NAME:-unknown}"
+
+for required in tests/setup.sh scripts/build tests/integration.sh; do
+  [[ -f "$required" ]] || fail "missing required file: $required"
+done
+
+log "Checking shell syntax"
+while IFS= read -r script; do
+  bash -n "$script"
+done < <(
+  find scripts tests -maxdepth 1 -type f \
+    \( -name '*.sh' -o -name 'build' -o -name 'check' \) -print |
+    LC_ALL=C sort
+)
+
+log "Installing container build and test dependencies"
+apt-get update
+apt-get install -y --no-install-recommends \
+  ca-certificates gawk git passwd python3 rsync util-linux \
+  dpkg-dev lintian
+
+log "Running setup script tests"
+if [[ ! -x packaging/rime-ice-setup ]]; then
+  chmod 0755 packaging/rime-ice-setup
+fi
+runuser -u nobody -- env HOME=/tmp bash tests/setup.sh
+
+log "Building Debian package"
+bash scripts/build
+
+mapfile -t packages < <(
+  find "$ROOT_DIR/dist" -maxdepth 1 -type f -name '*.deb' -print 2>/dev/null |
+    LC_ALL=C sort
+)
+if (( ${#packages[@]} == 0 )); then
+  fail "build completed without producing dist/*.deb"
+fi
+if (( ${#packages[@]} != 1 )); then
+  printf 'check: expected one package in dist/, found %s:\n' "${#packages[@]}" >&2
+  printf '  %s\n' "${packages[@]}" >&2
+  exit 1
+fi
+
+package="${packages[0]}"
+
+log "Running lintian"
+command -v lintian >/dev/null 2>&1 || fail "lintian is not installed"
+lintian --fail-on error "$package"
+
+log "Running package integration tests"
+bash tests/integration.sh "$package"
+
+log "All checks passed"
