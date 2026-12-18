@@ -126,6 +126,8 @@ for path in \
   usr/share/my-ibus-rime-ice/default.yaml \
   usr/share/my-ibus-rime-ice/default.custom.yaml \
   usr/share/rime-data/custom_phrase.txt \
+  usr/share/rime-data/cn_dicts/yeecean_daily.dict.yaml \
+  usr/share/rime-data/cn_dicts/yeecean_tech.dict.yaml \
   usr/share/rime-data/melt_eng.dict.yaml \
   usr/share/rime-data/melt_eng.schema.yaml \
   usr/share/rime-data/radical_pinyin.dict.yaml \
@@ -155,6 +157,12 @@ if ! grep -Eq '^[[:space:]]*-[[:space:]]+my_words([[:space:]]+#.*)?[[:space:]]*$
   "$rime_ice_dict"; then
   fail "rime_ice.dict.yaml does not import the personal my_words dictionary"
 fi
+for table in yeecean_daily yeecean_tech; do
+  if ! grep -Eq "^[[:space:]]*-[[:space:]]+cn_dicts/${table}([[:space:]]+#.*)?[[:space:]]*$" \
+    "$rime_ice_dict"; then
+    fail "rime_ice.dict.yaml does not import cn_dicts/${table}"
+  fi
+done
 
 log "Installing declared runtime dependencies"
 apt-get install -y --no-install-recommends \
@@ -225,6 +233,9 @@ done
 if [[ -n "$(find "$user_dir" ! -user "$TEST_USER" -print -quit)" ]]; then
   fail "user deployment directory contains files not owned by $TEST_USER"
 fi
+
+log "Running enhanced-table candidate regression"
+run_as_user bash "$ROOT_DIR/tests/candidates.sh"
 
 log "Adding personal dictionary, custom config, and user-database sentinel"
 personal_dict="$user_dir/my_words.dict.yaml"

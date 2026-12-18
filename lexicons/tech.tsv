@@ -1,0 +1,353 @@
+多模态大模型	duo mo tai da mo xing	95
+大语言模型	da yu yan mo xing	95
+小语言模型	xiao yu yan mo xing	80
+基础大模型	ji chu da mo xing	85
+行业大模型	hang ye da mo xing	80
+垂直大模型	chui zhi da mo xing	80
+开源大模型	kai yuan da mo xing	90
+闭源大模型	bi yuan da mo xing	80
+推理大模型	tui li da mo xing	90
+语言大模型	yu yan da mo xing	75
+视觉大模型	shi jue da mo xing	85
+多模态模型	duo mo tai mo xing	90
+视觉语言模型	shi jue yu yan mo xing	85
+原生多模态	yuan sheng duo mo tai	85
+跨模态检索	kua mo tai jian suo	75
+统一多模态	tong yi duo mo tai	65
+世界模型	shi jie mo xing	80
+自回归模型	zi hui gui mo xing	75
+因果语言模型	yin guo yu yan mo xing	70
+扩散语言模型	kuo san yu yan mo xing	65
+混合专家模型	hun he zhuan jia mo xing	85
+稀疏专家模型	xi shu zhuan jia mo xing	70
+稠密模型	chou mi mo xing	65
+稀疏模型	xi shu mo xing	60
+模型参数量	mo xing can shu liang	85
+激活参数量	ji huo can shu liang	75
+模型上下文	mo xing shang xia wen	75
+长上下文	chang shang xia wen	85
+上下文窗口	shang xia wen chuang kou	90
+上下文压缩	shang xia wen ya suo	80
+上下文缓存	shang xia wen huan cun	75
+上下文工程	shang xia wen gong cheng	85
+位置编码	wei zhi bian ma	75
+旋转位置编码	xuan zhuan wei zhi bian ma	70
+自注意力	zi zhu yi li	75
+多头注意力	duo tou zhu yi li	75
+分组注意力	fen zu zhu yi li	65
+线性注意力	xian xing zhu yi li	70
+稀疏注意力	xi shu zhu yi li	65
+滑动窗口注意力	hua dong chuang kou zhu yi li	60
+注意力掩码	zhu yi li yan ma	65
+键值缓存	jian zhi huan cun	85
+前缀缓存	qian zhui huan cun	75
+语义缓存	yu yi huan cun	70
+词元化	ci yuan hua	65
+词元切分	ci yuan qie fen	65
+词元嵌入	ci yuan qian ru	60
+文本嵌入	wen ben qian ru	80
+向量嵌入	xiang liang qian ru	75
+嵌入模型	qian ru mo xing	85
+嵌入向量	qian ru xiang liang	75
+语义向量	yu yi xiang liang	70
+向量维度	xiang liang wei du	65
+后训练	hou xun lian	85
+持续预训练	chi xu yu xun lian	75
+增量预训练	zeng liang yu xun lian	65
+监督微调	jian du wei tiao	80
+指令微调	zhi ling wei tiao	80
+全参数微调	quan can shu wei tiao	80
+参数高效微调	can shu gao xiao wei tiao	70
+低秩微调	di zhi wei tiao	70
+适配器微调	shi pei qi wei tiao	65
+强化学习微调	qiang hua xue xi wei tiao	65
+人类反馈强化学习	ren lei fan kui qiang hua xue xi	70
+直接偏好优化	zhi jie pian hao you hua	75
+偏好对齐	pian hao dui qi	75
+价值对齐	jia zhi dui qi	65
+模型对齐	mo xing dui qi	80
+安全对齐	an quan dui qi	75
+模型蒸馏	mo xing zheng liu	80
+知识蒸馏	zhi shi zheng liu	80
+数据蒸馏	shu ju zheng liu	60
+模型量化	mo xing liang hua	85
+权重量化	quan zhong liang hua	75
+激活量化	ji huo liang hua	65
+动态量化	dong tai liang hua	70
+静态量化	jing tai liang hua	65
+混合精度	hun he jing du	75
+低精度推理	di jing du tui li	70
+模型剪枝	mo xing jian zhi	75
+结构化剪枝	jie gou hua jian zhi	65
+模型合并	mo xing he bing	65
+模型路由	mo xing lu you	80
+模型评测	mo xing ping ce	85
+模型基准	mo xing ji zhun	70
+幻觉检测	huan jue jian ce	75
+事实性校验	shi shi xing jiao yan	65
+推理链	tui li lian	75
+链式思考	lian shi si kao	65
+过程奖励模型	guo cheng jiang li mo xing	65
+结果奖励模型	jie guo jiang li mo xing	60
+测试时计算	ce shi shi ji suan	75
+推理时扩展	tui li shi kuo zhan	70
+推理加速	tui li jia su	85
+推理框架	tui li kuang jia	80
+推理服务	tui li fu wu	85
+在线推理	zai xian tui li	75
+离线推理	li xian tui li	70
+批量推理	pi liang tui li	75
+流式推理	liu shi tui li	80
+连续批处理	lian xu pi chu li	75
+动态批处理	dong tai pi chu li	65
+投机解码	tou ji jie ma	75
+推测解码	tui ce jie ma	65
+并行解码	bing xing jie ma	65
+束搜索	shu sou suo	60
+采样温度	cai yang wen du	70
+核采样	he cai yang	65
+贪婪解码	tan lan jie ma	60
+重复惩罚	chong fu cheng fa	60
+停止序列	ting zhi xu lie	60
+输出截断	shu chu jie duan	60
+训练框架	xun lian kuang jia	80
+模型并行	mo xing bing xing	75
+张量并行	zhang liang bing xing	75
+流水线并行	liu shui xian bing xing	75
+序列并行	xu lie bing xing	65
+专家并行	zhuan jia bing xing	65
+并行策略	bing xing ce lve	60
+梯度累积	ti du lei ji	65
+梯度检查点	ti du jian cha dian	65
+混合精度训练	hun he jing du xun lian	75
+断点续训	duan dian xu xun	75
+训练检查点	xun lian jian cha dian	70
+训练吞吐	xun lian tun tu	65
+训练稳定性	xun lian wen ding xing	60
+损失曲线	sun shi qu xian	65
+学习率调度	xue xi lv diao du	65
+学习率预热	xue xi lv yu re	60
+权重衰减	quan zhong shuai jian	60
+提示工程	ti shi gong cheng	85
+系统提示词	xi tong ti shi ci	90
+用户提示词	yong hu ti shi ci	80
+少样本提示	shao yang ben ti shi	70
+零样本提示	ling yang ben ti shi	65
+结构化提示	jie gou hua ti shi	70
+提示词模板	ti shi ci mu ban	80
+提示词注入	ti shi ci zhu ru	75
+提示注入	ti shi zhu ru	75
+越狱提示	yue yu ti shi	65
+智能体框架	zhi neng ti kuang jia	90
+智能体工作流	zhi neng ti gong zuo liu	90
+多智能体协作	duo zhi neng ti xie zuo	80
+自主智能体	zi zhu zhi neng ti	80
+编程智能体	bian cheng zhi neng ti	90
+编码智能体	bian ma zhi neng ti	80
+智能体记忆	zhi neng ti ji yi	75
+智能体规划	zhi neng ti gui hua	75
+智能体编排	zhi neng ti bian pai	80
+智能体协议	zhi neng ti xie yi	75
+工具调用	gong ju diao yong	90
+结构化输出	jie gou hua shu chu	85
+模型上下文协议	mo xing shang xia wen xie yi	85
+智能体通信协议	zhi neng ti tong xin xie yi	65
+计算机使用	ji suan ji shi yong	70
+浏览器自动化	liu lan qi zi dong hua	80
+检索增强	jian suo zeng qiang	85
+检索增强生成	jian suo zeng qiang sheng cheng	90
+代理式检索	dai li shi jian suo	65
+向量检索	xiang liang jian suo	85
+语义检索	yu yi jian suo	85
+混合检索	hun he jian suo	80
+稠密检索	chou mi jian suo	70
+稀疏检索	xi shu jian suo	70
+多路检索	duo lu jian suo	65
+递归检索	di gui jian suo	60
+向量数据库	xiang liang shu ju ku	90
+向量索引	xiang liang suo yin	75
+近似最近邻	jin si zui jin lin	65
+相似度搜索	xiang si du sou suo	70
+重排序模型	chong pai xu mo xing	75
+检索重排	jian suo chong pai	70
+查询重写	cha xun chong xie	70
+查询扩展	cha xun kuo zhan	65
+知识库问答	zhi shi ku wen da	85
+企业知识库	qi ye zhi shi ku	80
+文档切分	wen dang qie fen	80
+语义切分	yu yi qie fen	70
+递归切分	di gui qie fen	60
+文本分块	wen ben fen kuai	70
+重叠分块	chong die fen kuai	60
+文档理解	wen dang li jie	75
+版面分析	ban mian fen xi	65
+表格识别	biao ge shi bie	70
+文生图	wen sheng tu	85
+图生图	tu sheng tu	85
+文生视频	wen sheng shi pin	85
+图生视频	tu sheng shi pin	80
+文生音频	wen sheng yin pin	70
+视频生成	shi pin sheng cheng	85
+局部重绘	ju bu chong hui	75
+图像修复	tu xiang xiu fu	70
+图像超分	tu xiang chao fen	65
+实时语音识别	shi shi yu yin shi bie	80
+语音大模型	yu yin da mo xing	75
+声音克隆	sheng yin ke long	80
+语音克隆	yu yin ke long	75
+端侧智能	duan ce zhi neng	80
+端侧推理	duan ce tui li	80
+本地大模型	ben di da mo xing	85
+模型即服务	mo xing ji fu wu	80
+人工智能代理	ren gong zhi neng dai li	65
+生成内容标识	sheng cheng nei rong biao zhi	65
+人工智能水印	ren gong zhi neng shui yin	60
+训练数据合规	xun lian shu ju he gui	65
+数据血缘	shu ju xue yuan	65
+数据飞轮	shu ju fei lun	65
+算力调度	suan li diao du	80
+算力集群	suan li ji qun	75
+智能计算中心	zhi neng ji suan zhong xin	65
+训推一体	xun tui yi ti	65
+开发工具链	kai fa gong ju lian	80
+代码解释	dai ma jie shi	70
+代码检索	dai ma jian suo	70
+代码索引	dai ma suo yin	70
+代码合并	dai ma he bing	65
+代码冲突	dai ma chong tu	65
+静态代码分析	jing tai dai ma fen xi	70
+动态代码分析	dong tai dai ma fen xi	60
+依赖扫描	yi lai sao miao	70
+软件供应链	ruan jian gong ying lian	75
+软件物料清单	ruan jian wu liao qing dan	70
+制品仓库	zhi pin cang ku	70
+构建流水线	gou jian liu shui xian	75
+渐进式交付	jian jin shi jiao fu	65
+声明式配置	sheng ming shi pei zhi	75
+基础设施即代码	ji chu she shi ji dai ma	80
+配置即代码	pei zhi ji dai ma	70
+策略即代码	ce lve ji dai ma	65
+不可变基础设施	bu ke bian ji chu she shi	65
+开发者体验	kai fa zhe ti yan	75
+平台工程	ping tai gong cheng	70
+内部开发者平台	nei bu kai fa zhe ping tai	65
+本地开发环境	ben di kai fa huan jing	75
+云端开发环境	yun duan kai fa huan jing	75
+开发容器	kai fa rong qi	80
+交互式命令行	jiao hu shi ming ling hang	70
+终端复用器	zhong duan fu yong qi	65
+终端模拟器	zhong duan mo ni qi	70
+版本管理器	ban ben guan li qi	70
+构建缓存	gou jian huan cun	70
+增量构建	zeng liang gou jian	70
+可复现构建	ke fu xian gou jian	75
+确定性构建	que ding xing gou jian	60
+跨平台编译	kua ping tai bian yi	65
+链接时优化	lian jie shi you hua	65
+即时编译	ji shi bian yi	70
+提前编译	ti qian bian yi	60
+结构化并发	jie gou hua bing fa	65
+伪终端	wei zhong duan	60
+镜像分层	jing xiang fen ceng	70
+多阶段构建	duo jie duan gou jian	75
+无发行版镜像	wu fa xing ban jing xiang	60
+容器逃逸	rong qi tao yi	65
+容器镜像签名	rong qi jing xiang qian ming	65
+资源配额	zi yuan pei e	65
+流量治理	liu liang zhi li	70
+流量镜像	liu liang jing xiang	65
+金丝雀发布	jin si que fa bu	75
+蓝绿部署	lan lv bu shu	75
+自动回滚	zi dong hui gun	70
+自动扩缩容	zi dong kuo suo rong	80
+就绪探针	jiu xu tan zhen	65
+存活探针	cun huo tan zhen	65
+启动探针	qi dong tan zhen	60
+优雅终止	you ya zhong zhi	65
+优雅降级	you ya jiang ji	65
+分布式追踪	fen bu shi zhui zong	75
+日志聚合	ri zhi ju he	70
+结构化日志	jie gou hua ri zhi	70
+告警治理	gao jing zhi li	65
+错误预算	cuo wu yu suan	65
+服务等级指标	fu wu deng ji zhi biao	65
+服务等级目标	fu wu deng ji mu biao	65
+多云部署	duo yun bu shu	70
+函数即服务	han shu ji fu wu	70
+后端即服务	hou duan ji fu wu	60
+同城双活	tong cheng shuang huo	60
+弹性公网	tan xing gong wang	60
+虚拟私有云	xu ni si you yun	70
+零信任架构	ling xin ren jia gou	70
+身份联邦	shen fen lian bang	60
+多因素认证	duo yin su ren zheng	75
+密钥轮换	mi yue lun huan	65
+机密计算	ji mi ji suan	65
+容器主机	rong qi zhu ji	60
+半虚拟化	ban xu ni hua	60
+虚拟机监视器	xu ni ji jian shi qi	60
+直通设备	zhi tong she bei	60
+网卡直通	wang ka zhi tong	60
+存储直通	cun chu zhi tong	55
+快照恢复	kuai zhao hui fu	60
+磁盘调度	ci pan diao du	55
+内存超分	nei cun chao fen	55
+透明大页	tou ming da ye	55
+巨型页	ju xing ye	55
+内存压缩	nei cun ya suo	60
+快照卷	kuai zhao juan	55
+软件冗余阵列	ruan jian rong yu zhen lie	55
+并行文件系统	bing xing wen jian xi tong	75
+用户空间文件系统	yong hu kong jian wen jian xi tong	60
+进程命名空间	jin cheng ming ming kong jian	55
+网络命名空间	wang luo ming ming kong jian	60
+挂载命名空间	gua zai ming ming kong jian	55
+内核崩溃转储	nei he beng kui zhuan chu	55
+实时内核	shi shi nei he	60
+抢占式调度	qiang zhan shi diao du	55
+完全公平调度	wan quan gong ping diao du	50
+异步输入输出	yi bu shu ru shu chu	65
+零拷贝网络	ling kao bei wang luo	60
+用户态协议栈	yong hu tai xie yi zhan	55
+虚拟网络接口	xu ni wang luo jie kou	55
+证书轮换	zheng shu lun huan	55
+高性能计算集群	gao xing neng ji suan ji qun	75
+登录节点	deng lu jie dian	70
+胖节点	pang jie dian	50
+作业调度器	zuo ye diao du qi	75
+交互式作业	jiao hu shi zuo ye	70
+批处理作业	pi chu li zuo ye	65
+数组作业	shu zu zuo ye	60
+依赖作业	yi lai zuo ye	55
+抢占作业	qiang zhan zuo ye	50
+作业记账	zuo ye ji zhang	55
+公平共享	gong ping gong xiang	50
+回填调度	hui tian diao du	55
+节点独占	jie dian du zhan	55
+跨节点并行	kua jie dian bing xing	60
+共享内存并行	gong xiang nei cun bing xing	65
+分布式内存并行	fen bu shi nei cun bing xing	65
+远程直接内存访问	yuan cheng zhi jie nei cun fang wen	60
+集合通信	ji he tong xin	65
+通信计算重叠	tong xin ji suan chong die	55
+计算通信重叠	ji suan tong xin chong die	55
+高速互连	gao su hu lian	65
+无损网络	wu sun wang luo	55
+并行输入输出	bing xing shu ru shu chu	55
+检查点重启	jian cha dian chong qi	55
+浮点运算性能	fu dian yun suan xing neng	55
+双精度浮点	shuang jing du fu dian	55
+单精度浮点	dan jing du fu dian	50
+张量核心	zhang liang he xin	70
+统一内存	tong yi nei cun	65
+显存池化	xian cun chi hua	55
+缓存一致性	huan cun yi zhi xing	55
+非一致内存访问	fei yi zhi nei cun fang wen	55
+并行效率	bing xing xiao lv	60
+强扩展性	qiang kuo zhan xing	50
+弱扩展性	ruo kuo zhan xing	50
+性能剖析	xing neng pou xi	60
+冷板式液冷	leng ban shi ye leng	50
+浸没式液冷	jin mo shi ye leng	55
+整机柜服务器	zheng ji gui fu wu qi	50
+算力利用率	suan li li yong lv	65

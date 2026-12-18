@@ -22,7 +22,7 @@ ls -lh dist/*.deb
 在目标 Ubuntu 26.04 机器上安装实际生成的包，APT 会处理声明的依赖。
 
 ```bash
-sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-1_all.deb
+sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-2_all.deb
 ```
 
 随后以当前桌面用户运行，不能加 `sudo`。
@@ -32,6 +32,28 @@ rime-ice-setup
 ```
 
 在“设置 → 键盘 → 输入源”中添加 Rime，再选择雾凇拼音方案。若输入源或候选内容未刷新，可重新部署、重新选择输入源，或注销后重新登录。部署脚本不会强行重启桌面输入法进程。
+
+## 精选词表
+
+软件包 `1.0.0+20261214-2` 起附带两份静态离线精选词表，用来补充较新的日常词和技术词：
+
+- `lexicons/daily.tsv`：日常新词，取自 gaboolic/rime-frost 并补充自编词条。
+- `lexicons/tech.tsv`：原创词条，覆盖 AI、开发、Linux 等主题。
+
+两份词表的来源与许可记录在 `lexicons/SOURCES.md`，软件包内同样安装一份 `SOURCES.md`。
+
+词表格式为 UTF-8、无 BOM、无表头、LF 换行，每行三列，用真正的 Tab 分隔：中文词条、无声调小写且以单个空格分隔的拼音、20~100 的正整数权重。
+
+```text
+向量数据库	xiang liang shu ju ku	90
+智能体编排	zhi neng ti bian pai	80
+```
+
+以上两行取自 `lexicons/tech.tsv`，只用于说明格式；实际候选与顺序以部署后的输入结果为准。
+
+构建时 `scripts/build` 调用 `scripts/compile-lexicons.py`，把两份词表编译为 `cn_dicts/yeecean_daily.dict.yaml` 和 `cn_dicts/yeecean_tech.dict.yaml`。编译会对照 `upstream/rime-ice/cn_dicts/{8105,base,ext,tencent,others}.dict.yaml` 以及主词典 `upstream/rime-ice/rime_ice.dict.yaml` 去重，雾凇已收录的词面不再写入。编译后的词典随包安装到 `/usr/share/rime-data/cn_dicts/`，版本号与软件包版本一致。
+
+主词典的 `import_tables` 顺序为 `my_words` 在前，`cn_dicts/yeecean_daily` 和 `cn_dicts/yeecean_tech` 在后，个人词典优先于两份精选词表。词表在构建阶段离线编译，安装和使用过程不联网。
 
 ## 个人词库与升级
 
@@ -53,7 +75,14 @@ printf '%s\t%s\t%s\n' \
 
 修改后再次以普通用户运行 `rime-ice-setup`。
 
-升级时安装新版 `.deb`，再以普通用户运行 `rime-ice-setup`。软件包不应覆盖 `default.custom.yaml`、个人词典或用户数据库。用户修改过 `default.yaml` 时，请按部署脚本的提示比较生成的新模板。
+升级到 `1.0.0+20261214-2` 时安装新版 `.deb`，再以普通用户运行 `rime-ice-setup` 重新部署：
+
+```bash
+sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-2_all.deb
+rime-ice-setup
+```
+
+重新部署后，新增词表才会随主词典一起重建缓存。软件包不应覆盖 `default.custom.yaml`、个人词典或用户数据库。用户修改过 `default.yaml` 时，请按部署脚本的提示比较生成的新模板。
 
 备份用户数据可使用以下命令。
 

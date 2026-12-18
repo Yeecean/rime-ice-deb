@@ -1,8 +1,16 @@
 * text=auto
 
 *.sh text eol=lf
+*.py text eol=lf
+*.tsv text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
 scripts/build text eol=lf
 scripts/check text eol=lf
+scripts/compile-lexicons.py text eol=lf
+packaging/control text eol=lf
+packaging/changelog.Debian text eol=lf
+packaging/copyright text eol=lf
 packaging/rime-ice-setup text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf

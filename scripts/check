@@ -28,7 +28,8 @@ fail() {
 [[ "${ID:-}" == "ubuntu" && "${VERSION_ID:-}" == "26.04" ]] ||
   fail "expected an Ubuntu 26.04 container, found ${PRETTY_NAME:-unknown}"
 
-for required in tests/setup.sh scripts/build tests/integration.sh; do
+for required in tests/setup.sh scripts/build tests/integration.sh \
+  tests/candidates.sh tests/candidates.c; do
   [[ -f "$required" ]] || fail "missing required file: $required"
 done
 
@@ -45,7 +46,7 @@ log "Installing container build and test dependencies"
 apt-get update
 apt-get install -y --no-install-recommends \
   ca-certificates gawk git passwd python3 rsync util-linux \
-  dpkg-dev lintian
+  dpkg-dev lintian librime-dev gcc libc6-dev
 
 log "Running setup script tests"
 if [[ ! -x packaging/rime-ice-setup ]]; then

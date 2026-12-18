@@ -1,5 +1,5 @@
 Package: my-ibus-rime-ice
-Version: 1.0.0+20261214-1
+Version: 1.0.0+20261214-2
 Section: utils
 Priority: optional
 Architecture: all

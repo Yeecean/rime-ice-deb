@@ -1,3 +1,13 @@
+my-ibus-rime-ice (1.0.0+20261214-2) unstable; urgency=medium
+
+  * Add compiled daily and technology lexicons as system dictionaries.
+  * Refresh the staged rime_ice.dict.yaml version so existing user
+    deployments regenerate stale Rime caches after upgrade.
+  * Install lexicon provenance in SOURCES.md and update copyright metadata.
+  * Keep the pinned upstream revision and personal my_words handling intact.
+
+ -- Yeecean <226981821+Yeecean@users.noreply.github.com>  Fri, 18 Dec 2026 17:30:00 +0000
+
 my-ibus-rime-ice (1.0.0+20261214-1) unstable; urgency=medium
 
   * Package Rime Ice runtime data from upstream commit
