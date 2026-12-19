@@ -34,6 +34,7 @@ USER_DIR="${RIME_ICE_USER_DIR:-$HOME/.config/ibus/rime}"
 SHARED_DIR="${RIME_ICE_SHARED_DIR:-/usr/share/rime-data}"
 TEMPLATE_DIR="${RIME_ICE_TEMPLATE_DIR:-/usr/share/my-ibus-rime-ice}"
 
+LUNAR_DB="$SHARED_DIR/lua/lunar.db"
 DEFAULT_TEMPLATE="$TEMPLATE_DIR/default.yaml"
 CUSTOM_TEMPLATE="$TEMPLATE_DIR/default.custom.yaml"
 DEFAULT_FILE="$USER_DIR/default.yaml"
@@ -60,6 +61,9 @@ if [ ! -f "$DEFAULT_TEMPLATE" ] || [ ! -f "$CUSTOM_TEMPLATE" ]; then
     fail "找不到配置模板（$TEMPLATE_DIR）。请确认 my-ibus-rime-ice 已完整安装。"
 fi
 
+[ -s "$LUNAR_DB" ] && [ -r "$LUNAR_DB" ] || fail "缺少可读的农历数据库：$LUNAR_DB"
+LUNAR_DB="$(realpath "$LUNAR_DB")"
+
 # 用户目录本身不能是符号链接。
 refuse_symlink "$USER_DIR"
 mkdir -p "$USER_DIR"
@@ -68,6 +72,16 @@ mkdir -p "$USER_DIR"
 for path in "$DEFAULT_FILE" "$HASH_FILE" "$NEW_FILE" "$CUSTOM_FILE" "$WORDS_FILE" "$BUILD_DIR"; do
     refuse_symlink "$path"
 done
+
+# Lua 的 ReverseDb 在用户目录查找相对路径。沿用已有个人数据库。
+lunar="$USER_DIR/lua/lunar.db"
+refuse_symlink "$USER_DIR/lua"
+mkdir -p "$USER_DIR/lua"
+if [ ! -e "$lunar" ] && [ ! -L "$lunar" ]; then
+    ln -sT "$LUNAR_DB" "$lunar"
+fi
+[ -f "$lunar" ] && [ -s "$lunar" ] && [ -r "$lunar" ] ||
+    fail "农历数据库不可用，请检查 $lunar"
 
 file_hash() {
     sha256sum "$1" | awk '{print $1}'
@@ -139,6 +153,30 @@ if ! rime_deployer --build "$USER_DIR" "$SHARED_DIR" "$BUILD_DIR"; then
     fail "rime_deployer 部署失败，请检查上方输出。"
 fi
 
+for file in default.yaml rime_ice.schema.yaml rime_ice.table.bin rime_ice.prism.bin \
+    melt_eng.table.bin melt_eng.prism.bin radical_pinyin.table.bin radical_pinyin.prism.bin; do
+    [ -s "$BUILD_DIR/$file" ] || fail "缺少部署产物或文件为空：$BUILD_DIR/$file"
+done
+if ! grep -Eq 'schema: *"?rime_ice"?[[:space:]]*$' "$BUILD_DIR/default.yaml"; then
+    echo "提示：当前方案列表未包含雾凇拼音，请检查 default.custom.yaml。" >&2
+fi
+awk '
+    /^[^ ]/ { main = ($0 == "translator:") }
+    main && /^  enable_user_dict: false/ { disabled = 1 }
+    END { exit disabled }
+' "$BUILD_DIR/rime_ice.schema.yaml" ||
+    echo "提示：个人配置已禁用主拼音词频学习，已保留该设置。" >&2
+
 echo "Rime 雾凇拼音部署完成。"
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v ibus >/dev/null 2>&1; then
+    engine="$(timeout 3 ibus engine 2>/dev/null || true)"
+    case "$engine" in
+        rime) echo "当前 IBus 引擎为 Rime，请确认选用雾凇拼音方案。" ;;
+        "") echo "无法读取 IBus 状态，请在桌面会话中检查输入源。" ;;
+        *) echo "当前 IBus 引擎为 $engine，请添加或切换到 Rime。" ;;
+    esac
+else
+    echo "未检测到 IBus 桌面会话，未检查当前输入源。"
+fi
 echo "个人词典：$WORDS_FILE"
 echo "如果输入法仍显示旧候选，请重新部署或重启当前用户的 IBus 会话。"

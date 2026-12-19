@@ -1,7 +1,7 @@
 /*
  * 真实 librime 候选查询小程序（面向 librime 1.16 的 rime_get_api() 接口）。
  *
- * 用法：candidates <user_data_dir> <shared_data_dir> <schema> <expected> <pinyin>
+ * 用法：candidates <user_data_dir> <shared_data_dir> <schema> <expected> <pinyin> [--learn]
  * 输出首页候选列表，并打印目标词条在该输入下的排名（未找到时 rank=0）。
  * 查询成功即返回 0；API 初始化或查询失败返回非零。首屏判定由调用方完成。
  */
@@ -10,10 +10,10 @@
 #include <string.h>
 
 int main(int argc, char** argv) {
-  if (argc != 6) {
+  if (argc != 6 && !(argc == 7 && !strcmp(argv[6], "--learn"))) {
     fprintf(stderr,
             "usage: candidates <user_data_dir> <shared_data_dir> "
-            "<schema> <expected> <pinyin>\n");
+            "<schema> <expected> <pinyin> [--learn]\n");
     return 2;
   }
 
@@ -89,9 +89,20 @@ int main(int argc, char** argv) {
   }
 
   rime->free_context(&context);
+  int result = 0;
+  if (argc == 7) {
+    RIME_STRUCT(RimeCommit, commit);
+    if (!rank || !rime->select_candidate(session, rank - 1) ||
+        !rime->get_commit(session, &commit)) {
+      result = 8;
+    } else {
+      if (!commit.text || strcmp(commit.text, expected)) result = 9;
+      rime->free_commit(&commit);
+    }
+  }
   rime->destroy_session(session);
   rime->finalize();
 
   printf("rank=%d\n", rank);
-  return 0;
+  return result;
 }

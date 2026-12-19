@@ -80,6 +80,8 @@ contents="$tmp_dir/contents.txt"
 log "Inspecting package metadata and payload"
 package="$(dpkg-deb -f "$deb_path" Package)"
 original_version="$(dpkg-deb -f "$deb_path" Version)"
+installed_size="$(dpkg-deb -f "$deb_path" Installed-Size)"
+[[ "$installed_size" =~ ^[1-9][0-9]*$ ]] || fail "missing or invalid Installed-Size"
 architecture="$(dpkg-deb -f "$deb_path" Architecture)"
 depends="$(dpkg-deb -f "$deb_path" Depends)"
 
@@ -128,6 +130,7 @@ for path in \
   usr/share/rime-data/custom_phrase.txt \
   usr/share/rime-data/cn_dicts/yeecean_daily.dict.yaml \
   usr/share/rime-data/cn_dicts/yeecean_tech.dict.yaml \
+  usr/share/rime-data/lua/lunar.db \
   usr/share/rime-data/melt_eng.dict.yaml \
   usr/share/rime-data/melt_eng.schema.yaml \
   usr/share/rime-data/radical_pinyin.dict.yaml \
@@ -233,6 +236,14 @@ done
 if [[ -n "$(find "$user_dir" ! -user "$TEST_USER" -print -quit)" ]]; then
   fail "user deployment directory contains files not owned by $TEST_USER"
 fi
+
+[[ "$user_dir/lua/lunar.db" -ef /usr/share/rime-data/lua/lunar.db ]] ||
+  fail "fresh deployment did not link the packaged lunar database"
+awk '
+  /^[^ ]/ { main = ($0 == "translator:") }
+  main && /^  enable_user_dict: true$/ { enabled = 1 }
+  END { exit !enabled }
+' "$build_dir/rime_ice.schema.yaml" || fail "main translator learning is not enabled"
 
 log "Running enhanced-table candidate regression"
 run_as_user bash "$ROOT_DIR/tests/candidates.sh"

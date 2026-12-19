@@ -22,10 +22,23 @@ mkdir -p "$TMP/bin" "$RIME_ICE_SHARED_DIR" "$RIME_ICE_TEMPLATE_DIR" "$TMP/other"
 cat > "$TMP/bin/rime_deployer" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$@" > "$STUB_LOG"
-[ "${DEPLOYER_FAIL:-0}" -eq 0 ]
+[ "${DEPLOYER_FAIL:-0}" -eq 0 ] || exit 1
+echo "  - schema: rime_ice" > "$4/default.yaml"
+printf 'translator:\n  enable_user_dict: %s\n' "${LEARNING:-true}" > "$4/rime_ice.schema.yaml"
+for dict in rime_ice melt_eng radical_pinyin; do
+    echo table > "$4/$dict.table.bin"
+    echo prism > "$4/$dict.prism.bin"
+done
+if [ "${EMPTY_TABLE:-0}" = 1 ]; then : > "$4/rime_ice.table.bin"; fi
 EOF
 chmod +x "$TMP/bin/rime_deployer"
 export PATH="$TMP/bin:$PATH"
+
+export DBUS_SESSION_BUS_ADDRESS=test
+printf '%s\n' '#!/bin/sh' 'echo "${ENGINE:-rime}"' > "$TMP/bin/ibus"
+chmod +x "$TMP/bin/ibus"
+mkdir "$RIME_ICE_SHARED_DIR/lua"
+echo lunar > "$RIME_ICE_SHARED_DIR/lua/lunar.db"
 
 # 最小化的共享数据和模板。
 echo "schema" > "$RIME_ICE_SHARED_DIR/rime_ice.schema.yaml"
@@ -161,6 +174,27 @@ done
 [ "$(cat "$TMP/other/victim.yaml")" = "victim" ] || fail "预置 .tmp 链接的目标被修改"
 [ -L "$USER_DIR/default.yaml.tmp" ] || fail "预置的 .tmp 链接应原样保留"
 ok "预置的 .tmp 符号链接不会被写入"
+
+assert_same "$USER_DIR/lua/lunar.db" "$RIME_ICE_SHARED_DIR/lua/lunar.db"
+rm "$USER_DIR/lua/lunar.db"
+echo personal > "$USER_DIR/lua/lunar.db"
+ENGINE=libpinyin LEARNING=false "$SETUP" >"$TMP/stdout" 2>"$TMP/stderr"
+grep -q libpinyin "$TMP/stdout" || fail "未报告当前引擎"
+grep -q '禁用主拼音词频学习' "$TMP/stderr" || fail "未报告用户关闭学习"
+grep -qx personal "$USER_DIR/lua/lunar.db" || fail "覆盖了用户农历库"
+ok "链接系统农历库，保留个人数据库并报告引擎和学习状态"
+
+if EMPTY_TABLE=1 "$SETUP" >"$TMP/stdout" 2>/dev/null; then
+    fail "空词典应失败"
+fi
+ok "部署器返回成功但主词典为空时失败"
+
+rm -r "$USER_DIR/lua"
+ln -s "$TMP/other" "$USER_DIR/lua"
+if "$SETUP" >/dev/null 2>&1; then fail "不应写入链接目录"; fi
+assert_absent "$TMP/other/lunar.db"
+rm "$USER_DIR/lua"
+ok "拒绝通过 lua 目录链接写入"
 
 # ---- 10. 缺少共享数据：在创建任何文件前失败 ----
 rm "$RIME_ICE_SHARED_DIR/rime_ice.dict.yaml"

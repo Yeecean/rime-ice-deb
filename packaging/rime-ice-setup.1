@@ -1,4 +1,4 @@
-.TH RIME-ICE-SETUP 1 "2026-12-18" "rime-ice-deb" "User Commands"
+.TH RIME-ICE-SETUP 1 "2026-12-19" "rime-ice-deb" "User Commands"
 .SH NAME
 rime-ice-setup \- deploy Rime Ice for the current IBus Rime user
 .SH SYNOPSIS
@@ -12,6 +12,9 @@ It preserves existing personal configuration and the personal dictionary,
 then runs
 .B rime_deployer --build
 for the current user.
+Checks compiled dictionaries and reports the current IBus engine when available.
+It does not change desktop input sources.
+The main translator learns from confirmed choices by default.
 .SH FILES
 .TP
 .I ~/.config/ibus/rime/default.yaml
@@ -22,6 +25,12 @@ User patch file, initialized once and never overwritten.
 .TP
 .I ~/.config/ibus/rime/my_words.dict.yaml
 Personal dictionary, initialized once and never overwritten.
+.TP
+.I ~/.config/ibus/rime/lua/lunar.db
+Link to the shared lunar calendar database, created only if absent.
+.TP
+.I ~/.config/ibus/rime/rime_ice.userdb/
+Local learning history maintained by Rime.
 .SH NOTES
 Run this command as the desktop user, without
 .BR sudo .

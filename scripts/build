@@ -116,6 +116,12 @@ for source_file in "$SRC"/*.schema.yaml "$SRC"/*.dict.yaml; do
     install -m 0644 "$source_file" "$DATA_DIR/$(basename -- "$source_file")"
 done
 
+# 仅修改暂存的主翻译器，保留用户通过 rime_ice.custom.yaml 覆盖的能力。
+schema="$DATA_DIR/rime_ice.schema.yaml"
+[ "$(grep -cx 'translator:' "$schema")" = 1 ] || fail "雾凇主翻译器结构变化"
+sed -i '/^translator:$/a\  enable_user_dict: true' "$schema"
+[ -s "$DATA_DIR/lua/lunar.db" ] || fail "缺少农历数据库"
+
 for name in symbols_v.yaml symbols_caps_v.yaml custom_phrase.txt; do
     if [ -f "$SRC/$name" ]; then
         install -m 0644 "$SRC/$name" "$DATA_DIR/$name"
@@ -266,6 +272,11 @@ while IFS= read -r staged_file; do
 done < <(find "$DATA_DIR" -type f -print)
 
 [ "$conflicts" -eq 0 ] || fail "暂存的雾凇拼音文件与已安装软件包冲突"
+
+# Ubuntu 桌面安装器要求 Installed-Size，按每个文件向上取整到 KiB。
+installed_size="$(find "$PKGROOT/usr" -printf '%y %s\n' |
+    awk '{ total += ($1 == "f" ? int(($2 + 1023) / 1024) : 1) } END { print total }')"
+printf 'Installed-Size: %s\n' "$installed_size" >> "$PKGROOT/DEBIAN/control"
 
 find "$PKGROOT" -exec touch -d "@$SOURCE_DATE_EPOCH" {} +
 

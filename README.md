@@ -22,7 +22,7 @@ ls -lh dist/*.deb
 在目标 Ubuntu 26.04 机器上安装实际生成的包，APT 会处理声明的依赖。
 
 ```bash
-sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-2_all.deb
+sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-3_all.deb
 ```
 
 随后以当前桌面用户运行，不能加 `sudo`。
@@ -32,6 +32,14 @@ rime-ice-setup
 ```
 
 在“设置 → 键盘 → 输入源”中添加 Rime，再选择雾凇拼音方案。若输入源或候选内容未刷新，可重新部署、重新选择输入源，或注销后重新登录。部署脚本不会强行重启桌面输入法进程。
+
+## 本地词频学习
+
+雾凇主拼音方案默认启用 Rime 用户词典。选中并确认候选后，Rime 会根据使用记录调整排序。例如，多次从 `shijie` 选择“视界”，它的排名可能会上升。具体顺序还受原始词频和其他候选影响。无需手动改权重或反复部署。
+
+学习记录保存在 `~/.config/ibus/rime/rime_ice.userdb/`，部署脚本不会清空它。若要关闭，在个人 `rime_ice.custom.yaml` 的 `patch:` 下加入 `"translator/enable_user_dict": false` 并重新部署。
+
+部署会检查编译产物，在用户目录缺少 `lua/lunar.db` 时链接到系统农历库，并在桌面会话中报告 IBus 引擎。引擎显示 Rime 时，可输入 `N20240210` 验证农历候选“甲辰龙年正月初一”。
 
 ## 精选词表
 
@@ -75,10 +83,10 @@ printf '%s\t%s\t%s\n' \
 
 修改后再次以普通用户运行 `rime-ice-setup`。
 
-升级到 `1.0.0+20261214-2` 时安装新版 `.deb`，再以普通用户运行 `rime-ice-setup` 重新部署：
+升级到 `1.0.0+20261214-3` 时安装新版 `.deb`，再以普通用户运行 `rime-ice-setup` 重新部署：
 
 ```bash
-sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-2_all.deb
+sudo apt install ./dist/my-ibus-rime-ice_1.0.0+20261214-3_all.deb
 rime-ice-setup
 ```
 

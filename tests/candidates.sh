@@ -34,6 +34,12 @@ SOURCE="$ROOT_DIR/tests/candidates.c"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+# 所有查询共用临时用户目录，避免个人学习记录影响排名或被测试写入。
+probe="$TMP_DIR/probe"
+mkdir "$probe"
+ln -s "$(realpath "$USER_DIR/build")" "$probe/build"
+ln -s "$(realpath "$USER_DIR/lua")" "$probe/lua"
+
 log "Compiling librime candidate helper"
 if ! "$CC" -O2 -o "$TMP_DIR/candidates" "$SOURCE" -lrime; then
   fail "failed to compile candidate helper (need gcc and librime-dev)"
@@ -127,7 +133,7 @@ passed=0
 for case_line in "${cases[@]}"; do
   IFS=$'\t' read -r table kind word pinyin <<< "$case_line"
   pinyin_nospace="$(printf '%s' "$pinyin" | tr -d ' ')"
-  if ! output="$("$TMP_DIR/candidates" "$USER_DIR" "$SHARED_DIR" "$SCHEMA" "$word" "$pinyin_nospace" 2>&1)"; then
+  if ! output="$("$TMP_DIR/candidates" "$probe" "$SHARED_DIR" "$SCHEMA" "$word" "$pinyin_nospace" 2>&1)"; then
     printf '  FAIL  %s/%s  %s  (helper exited non-zero)\n' "$table" "$kind" "$word"
     printf '%s\n' "$output" | sed 's/^/    /' >&2
     exit 1
@@ -157,3 +163,19 @@ for case_line in "${cases[@]}"; do
 done
 
 printf '\ncandidate regression: %d/%d passed\n' "$passed" "$total"
+
+probe_rank() {
+  "$TMP_DIR/candidates" "$probe" "$SHARED_DIR" "$SCHEMA" "$@" | sed -n 's/^rank=//p'
+}
+
+[[ "$(probe_rank 甲辰龙年正月初一 N20240210)" == 1 ]] || fail "lunar conversion failed"
+echo "PASS  lunar calendar"
+before="$(probe_rank 视界 shijie)"
+[[ "$before" =~ ^[1-9][0-9]*$ ]] && (( before > 1 )) || fail "expected non-leading candidate, got $before"
+for attempt in 1 2 3; do
+  probe_rank 视界 shijie --learn >/dev/null
+done
+# 每次调用均重新创建进程和会话，排除仅在内存中改变排序的情况。
+after="$(probe_rank 视界 shijie)"
+[[ "$after" == 1 ]] || fail "learning did not promote 视界 ($before -> $after)"
+echo "PASS  persistent learning: 视界 $before -> $after"

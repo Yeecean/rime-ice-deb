@@ -1,3 +1,10 @@
+my-ibus-rime-ice (1.0.0+20261214-3) unstable; urgency=medium
+
+  * Enable native user dictionary learning explicitly for Rime Ice.
+  * Link lunar data and check deployed files and IBus status.
+
+ -- Yeecean <226981821+Yeecean@users.noreply.github.com>  Sat, 19 Dec 2026 10:00:00 +0000
+
 my-ibus-rime-ice (1.0.0+20261214-2) unstable; urgency=medium
 
   * Add compiled daily and technology lexicons as system dictionaries.
